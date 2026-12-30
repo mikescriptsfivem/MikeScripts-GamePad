@@ -1,14 +1,13 @@
 @echo off
+setlocal
 title MikeScript Gamepad - Setup
-echo(
-echo ===========================================================
-echo    MikeScript Gamepad - one-time setup
-echo    This installs Python, the ViGEmBus driver, and the
-echo    needed packages. Click "Yes" on any security prompts.
-echo ===========================================================
-echo(
+echo.
+echo  MikeScript Gamepad - one-time setup
+echo  Installs Python (if needed), the ViGEmBus driver and two packages.
+echo  Click Yes on any Windows prompts.
+echo.
 
-REM --- 1) Python -------------------------------------------------------------
+REM --- 1) Python 3.11 or newer
 call :find_python
 if not defined PY (
   echo Installing Python 3.12 ...
@@ -16,37 +15,60 @@ if not defined PY (
   call :find_python
 )
 if not defined PY (
-  echo(
-  echo  Could not find or install Python automatically.
-  echo  Please install it from https://python.org  ^(tick "Add Python to PATH"^)
-  echo  and run this Install again.
-  echo(
-  pause & exit /b 1
+  echo.
+  echo  Python 3.11 or newer was not found. Install it from https://python.org
+  echo  and run Install.bat again.
+  pause
+  exit /b 1
 )
-echo Using Python: %PY%
-echo(
 
-REM --- 2) Python packages ----------------------------------------------------
-echo Installing packages ^(pygame, vgamepad^) ...
-"%PY%" -m pip install --upgrade pip
-"%PY%" -m pip install -r "%~dp0app\requirements.txt"
-echo(
+REM --- 2) Driver (the virtual Xbox controller)
+sc query ViGEmBus >nul 2>nul
+if errorlevel 1 (
+  echo Installing the ViGEmBus driver ...
+  winget install --id ViGEm.ViGEmBus -e --accept-source-agreements --accept-package-agreements
+)
 
-REM --- 3) ViGEmBus driver (the virtual Xbox controller) ----------------------
-echo Installing the ViGEmBus driver ^(a Windows prompt may pop up - click Yes^) ...
-winget install --id ViGEm.ViGEmBus -e --accept-source-agreements --accept-package-agreements
-echo(
+REM --- 3) Packages, in a private folder so nothing else on the PC is touched
+echo Installing packages ...
+%PY% -m venv "%~dp0.venv"
+if errorlevel 1 goto :failed
+REM vgamepad carries an older driver installer; we installed the final one above
+set "VGAMEPAD_SKIP_VIGEMBUS_INSTALL=true"
+"%~dp0.venv\Scripts\python.exe" -m pip install --upgrade pip
+"%~dp0.venv\Scripts\python.exe" -m pip install -r "%~dp0app\requirements.txt"
+if errorlevel 1 goto :failed
 
-echo ===========================================================
-echo    All set!  Double-click  MikeScript-Gamepad.bat  to start.
-echo ===========================================================
+echo.
+sc query ViGEmBus >nul 2>nul
+if errorlevel 1 (
+  echo  Almost done, but the ViGEmBus driver is not running yet.
+  echo  Reboot. If it still is not found, install it from:
+  echo  https://github.com/nefarius/ViGEmBus/releases
+) else (
+  echo  All set. Double-click MikeScript-Gamepad.bat to start.
+)
 pause
-exit /b
+exit /b 0
+
+:failed
+echo.
+echo  Something went wrong above. Check your internet connection and try again.
+pause
+exit /b 1
 
 :find_python
 set "PY="
-if exist "%LOCALAPPDATA%\Programs\Python\Python312\python.exe" set "PY=%LOCALAPPDATA%\Programs\Python\Python312\python.exe" & goto :eof
-if exist "%LOCALAPPDATA%\Programs\Python\Python313\python.exe" set "PY=%LOCALAPPDATA%\Programs\Python\Python313\python.exe" & goto :eof
-where py >nul 2>nul && ( set "PY=py" & goto :eof )
-where python >nul 2>nul && ( set "PY=python" & goto :eof )
+call :try "%LOCALAPPDATA%\Programs\Python\Python312\python.exe"
+call :try "%LOCALAPPDATA%\Programs\Python\Python313\python.exe"
+call :try "%LOCALAPPDATA%\Programs\Python\Python311\python.exe"
+call :try py -3.12
+call :try py -3
+call :try python
+goto :eof
+
+:try
+if defined PY goto :eof
+%* -c "import sys,tkinter;sys.exit(sys.version_info<(3,11))" >nul 2>nul
+if not errorlevel 1 set PY=%*
 goto :eof

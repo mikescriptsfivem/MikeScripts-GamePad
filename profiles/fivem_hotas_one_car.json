@@ -1,0 +1,78 @@
+{
+  "schema": 2,
+  "name": "FiveM / GTA V - T.Flight Hotas One (cars)",
+  "game": "gta5_car",
+  "update_rate_hz": 500,
+  "precision_scale": 0.4,
+  "devices": [
+    {
+      "id": "044f:b68d",
+      "name_contains": "Hotas One"
+    }
+  ],
+  "axes": [
+    {
+      "source": 0,
+      "target": "LEFT_X",
+      "expo": 0.2,
+      "outer_deadzone": 0.01,
+      "anti_deadzone": 0.22,
+      "smoothing": 0.3,
+      "comment": "steering"
+    },
+    {
+      "source": 2,
+      "target": "RT",
+      "min": 1.0,
+      "max": -1.0,
+      "outer_deadzone": 0.02,
+      "smoothing": 0.2,
+      "comment": "throttle lever = gas"
+    }
+  ],
+  "axis_buttons": [],
+  "buttons": [
+    {
+      "source": 0,
+      "target": "LT_FULL"
+    },
+    {
+      "source": 1,
+      "target": "RB"
+    },
+    {
+      "source": 2,
+      "target": "LS"
+    },
+    {
+      "source": 3,
+      "target": "Y"
+    },
+    {
+      "source": 4,
+      "target": "B"
+    },
+    {
+      "source": 5,
+      "target": "START"
+    },
+    {
+      "source": 6,
+      "target": "BACK"
+    },
+    {
+      "source": 7,
+      "target": "A"
+    },
+    {
+      "source": 8,
+      "target": "RS"
+    }
+  ],
+  "hats": [
+    {
+      "source": 0,
+      "target": "DPAD"
+    }
+  ]
+}

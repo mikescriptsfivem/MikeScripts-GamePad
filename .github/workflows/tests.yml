@@ -1,0 +1,35 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        python: ["3.11", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install pygame-ce pytest ruff
+      - run: ruff check --select E,F,B --ignore E501,E731,B023,B905 app tests
+      - run: pytest -q
+
+  # Install exactly as a user would, then read the virtual pad back through XInput.
+  install:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Install.bat
+        shell: cmd
+        run: Install.bat < nul
+      - name: Virtual pad matches what a game reads
+        shell: cmd
+        run: .venv\Scripts\python.exe tests\windows_pad_check.py

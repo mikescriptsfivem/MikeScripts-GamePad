@@ -1,21 +1,70 @@
 {
-  "name": "Turtle Beach VelocityOne (starter - run Auto-map)",
-  "device_name_contains": "VelocityOne",
-  "update_rate_hz": 120,
+  "schema": 2,
+  "name": "Turtle Beach VelocityOne (starter: run Setup to find throttle + twist)",
+  "game": "gta5_air",
+  "update_rate_hz": 500,
+  "precision_scale": 0.4,
+  "devices": [
+    {
+      "name_contains": "VelocityOne"
+    }
+  ],
   "axes": [
-    { "source": 0, "target": "LEFT_X", "deadzone": 0.06, "expo": 0.2, "comment": "roll" },
-    { "source": 1, "target": "LEFT_Y", "invert": true, "deadzone": 0.06, "expo": 0.2, "comment": "pitch" },
-    { "source": 2, "target": "RT", "deadzone": 0.03, "comment": "throttle -> accelerate (verify axis in the live view)" }
+    {
+      "source": 0,
+      "target": "LEFT_X",
+      "expo": 0.2,
+      "outer_deadzone": 0.01,
+      "anti_deadzone": 0.22,
+      "smoothing": 0.3,
+      "comment": "roll"
+    },
+    {
+      "source": 1,
+      "target": "LEFT_Y",
+      "invert": true,
+      "expo": 0.2,
+      "outer_deadzone": 0.01,
+      "anti_deadzone": 0.22,
+      "smoothing": 0.3,
+      "comment": "pitch: pull back = climb"
+    }
   ],
   "axis_buttons": [],
   "buttons": [
-    { "source": 0, "target": "A" },
-    { "source": 1, "target": "LT_FULL", "comment": "brake / reverse (hold)" },
-    { "source": 2, "target": "B" },
-    { "source": 3, "target": "X" },
-    { "source": 4, "target": "Y" }
+    {
+      "source": 0,
+      "target": "A"
+    },
+    {
+      "source": 1,
+      "target": "LT_FULL"
+    },
+    {
+      "source": 2,
+      "target": "B"
+    },
+    {
+      "source": 3,
+      "target": "X"
+    },
+    {
+      "source": 4,
+      "target": "Y"
+    },
+    {
+      "source": 5,
+      "target": "START"
+    },
+    {
+      "source": 6,
+      "target": "BACK"
+    }
   ],
   "hats": [
-    { "source": 0, "target": "DPAD" }
+    {
+      "source": 0,
+      "target": "DPAD"
+    }
   ]
 }

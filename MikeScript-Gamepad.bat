@@ -1,16 +1,8 @@
 @echo off
-REM Launch the MikeScript Gamepad app (double-click me).
-setlocal
-call :find_pyw
-if not defined PY ( echo Could not find Python. Install from https://python.org & pause & exit /b 1 )
-start "" "%PY%" "%~dp0app\gui.py"
-exit /b
-
-:find_pyw
-REM Prefer pythonw.exe (no console window) but fall back to python.exe.
-set "PY="
-if exist "%LOCALAPPDATA%\Programs\Python\Python312\pythonw.exe" set "PY=%LOCALAPPDATA%\Programs\Python\Python312\pythonw.exe" & goto :eof
-if exist "%LOCALAPPDATA%\Programs\Python\Python312\python.exe"  set "PY=%LOCALAPPDATA%\Programs\Python\Python312\python.exe"  & goto :eof
-where pythonw >nul 2>nul && ( set "PY=pythonw" & goto :eof )
-where python  >nul 2>nul && ( set "PY=python"  & goto :eof )
-goto :eof
+REM Double-click to open MikeScript Gamepad.
+if not exist "%~dp0.venv\Scripts\pythonw.exe" (
+  echo First run: setting things up.
+  call "%~dp0Install.bat"
+)
+if not exist "%~dp0.venv\Scripts\pythonw.exe" exit /b 1
+start "" "%~dp0.venv\Scripts\pythonw.exe" "%~dp0app\gui.py" %*

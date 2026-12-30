@@ -1,0 +1,45 @@
+# Builds the no-Python-needed Windows app. Pull requests only build and test it;
+# pushing a tag like v1.0.0 also publishes a release.
+name: windows app
+on:
+  pull_request:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      VGAMEPAD_SKIP_VIGEMBUS_INSTALL: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r app/requirements.txt pyinstaller pytest
+      - run: pytest -q
+      - run: >
+          pyinstaller --noconfirm --windowed --name MikeScript-Gamepad --paths app
+          --collect-data vgamepad --collect-binaries vgamepad --hidden-import vgamepad
+          app/gui.py
+      - name: Add profiles and check the driver client was bundled
+        shell: pwsh
+        run: |
+          Copy-Item profiles dist/MikeScript-Gamepad/profiles -Recurse
+          Copy-Item README.md, LICENSE dist/MikeScript-Gamepad
+          if (-not (Get-ChildItem dist -Recurse -Filter ViGEmClient.dll)) { throw "ViGEmClient.dll missing" }
+          Compress-Archive dist/MikeScript-Gamepad MikeScript-Gamepad-windows.zip
+      - name: The built app opens and stays open
+        shell: pwsh
+        run: |
+          $p = Start-Process dist/MikeScript-Gamepad/MikeScript-Gamepad.exe -ArgumentList "--demo" -PassThru
+          Start-Sleep 8
+          $log = "$env:APPDATA\MikeScriptGamepad\error.log"
+          if (Test-Path $log) { Get-Content $log; throw "the app logged an error" }
+          if ($p.HasExited) { throw "the app closed by itself" }
+          Stop-Process $p
+      - if: startsWith(github.ref, 'refs/tags/')
+        run: gh release create "$env:GITHUB_REF_NAME" MikeScript-Gamepad-windows.zip --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

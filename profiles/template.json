@@ -1,20 +1,49 @@
 {
+  "schema": 2,
   "name": "Template - copy me & rename",
-  "device_name_contains": "",
-  "update_rate_hz": 120,
+  "game": "generic",
+  "update_rate_hz": 500,
+  "precision_scale": 0.4,
+  "devices": [
+    {
+      "id": "",
+      "name_contains": "part of your device's name"
+    }
+  ],
   "axes": [
-    { "source": 0, "target": "LEFT_X", "invert": false, "deadzone": 0.06, "expo": 0.2, "comment": "roll" },
-    { "source": 1, "target": "LEFT_Y", "invert": true, "deadzone": 0.06, "expo": 0.2, "comment": "pitch" },
-    { "source": 2, "target": "RT", "deadzone": 0.03, "comment": "throttle -> accelerate" }
+    {
+      "source": 0,
+      "target": "LEFT_X",
+      "expo": 0.2,
+      "outer_deadzone": 0.01,
+      "smoothing": 0.3,
+      "comment": "left stick X"
+    },
+    {
+      "source": 1,
+      "target": "LEFT_Y",
+      "invert": true,
+      "expo": 0.2,
+      "outer_deadzone": 0.01,
+      "smoothing": 0.3,
+      "comment": "left stick Y"
+    }
   ],
   "axis_buttons": [],
   "buttons": [
-    { "source": 0, "target": "LB", "comment": "yaw left" },
-    { "source": 1, "target": "RB", "comment": "yaw right" },
-    { "source": 2, "target": "A" },
-    { "source": 3, "target": "B" }
+    {
+      "source": 0,
+      "target": "A"
+    },
+    {
+      "source": 1,
+      "target": "B"
+    }
   ],
   "hats": [
-    { "source": 0, "target": "DPAD" }
+    {
+      "source": 0,
+      "target": "DPAD"
+    }
   ]
 }

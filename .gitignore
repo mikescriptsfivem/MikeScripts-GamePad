@@ -1,18 +1,18 @@
 # Python
 __pycache__/
 *.py[cod]
-*.egg-info/
 .venv/
 venv/
-env/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+*.spec
 
 # Editor / OS
 .vscode/
 .idea/
-*.swp
 .DS_Store
 Thumbs.db
-
-# Local scratch
-_*.py
 *.log
+*.json.tmp
