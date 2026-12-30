@@ -40,6 +40,14 @@ jobs:
           if ($p.HasExited) { throw "the app closed by itself" }
           Stop-Process $p
       - if: startsWith(github.ref, 'refs/tags/')
-        run: gh release create "$env:GITHUB_REF_NAME" MikeScript-Gamepad-windows.zip --generate-notes
+        shell: pwsh
+        run: |
+          # a release made on the GitHub page already exists by now: add the file to it
+          gh release view $env:GITHUB_REF_NAME *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $env:GITHUB_REF_NAME --generate-notes
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+          gh release upload $env:GITHUB_REF_NAME MikeScript-Gamepad-windows.zip --clobber
         env:
           GH_TOKEN: ${{ github.token }}
