@@ -29,6 +29,15 @@ smoothly a given aircraft follows it depends on the game.
 3. Press **Start guided setup** and follow the prompts (about 30 seconds).
 4. Press **Start bridge** and play.
 
+### Or download the .exe (no Python needed)
+
+1. Install the [ViGEmBus driver](https://github.com/nefarius/ViGEmBus/releases) once.
+2. Get `MikeScript-Gamepad-windows.zip` from the
+   [latest release](https://github.com/mikescriptsfivem/MikeScripts-GamePad/releases/latest)
+   and unzip the whole folder.
+3. Run `MikeScript-Gamepad.exe`. Windows may warn that the publisher is unknown,
+   because the app isn't code-signed.
+
 No stick at hand? `MikeScript-Gamepad.bat --demo` runs with a simulated one.
 
 **Coming from v0.1?** Run `Install.bat` again. Your old profiles still load.
