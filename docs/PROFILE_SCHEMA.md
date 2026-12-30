@@ -1,80 +1,65 @@
-# Profile schema
+# Profile format
 
-A profile is a JSON file in [`profiles/`](../profiles/). Every file there is
-auto-discovered and shown in the GUI's **Profile** dropdown — adding support for
-a new HOTAS or a new game is just adding a file. No code changes.
+A profile is a JSON file in [`profiles/`](../profiles/). Every file there shows
+up in the app. Only `name`, `source` and `target` are really needed; leave out
+anything you want at its default. Mistakes are reported with the entry's name,
+such as `axes[2]: unknown target`.
 
 ```jsonc
 {
-  "name": "FiveM / GTA V - My Stick (Flight)",   // shown in the GUI dropdown
-  "device_name_contains": "Hotas",                // auto-pick a device by name (optional)
-  "update_rate_hz": 120,                          // poll/output rate
+  "schema": 2,
+  "name": "FiveM - My Stick",
+  "game": "gta5_air",            // generic, gta5_air, gta5_car (labels and deadzone preset)
+  "update_rate_hz": 500,         // 30..1000
+  "precision_scale": 0.4,        // stick scale while a PRECISION button is held
 
-  // OPTIONAL multi-device: one entry per device "slot". Mappings reference a
-  // slot with their "device" field (default 0). Matched to a connected
-  // controller by name, so a separate stick + throttle + pedals all merge.
-  "devices": [
-    { "name_contains": "Stick" },     // slot 0
-    { "name_contains": "Throttle" },  // slot 1
-    { "name_contains": "Rudder" }     // slot 2
+  "devices": [                   // slot 0, 1, 2...
+    { "id": "044f:b10a", "name_contains": "T.16000" },   // USB vendor:product, then name
+    { "name_contains": "Rudder" }
   ],
 
-  "axes": [                                        // physical axis -> stick/trigger
-    {
-      "source": 0,            // axis index on its device (see the live view / monitor)
-      "device": 0,            // which device slot (default 0)
-      "target": "LEFT_X",     // LEFT_X LEFT_Y RIGHT_X RIGHT_Y LT RT RT_LT_SPLIT
-      "invert": false,
-      "deadzone": 0.06,       // 0..1, ignore jitter near centre
-      "expo": 0.2,            // 0 linear .. 1 very soft near centre
-      "sensitivity": 1.0,
-      "min": -1.0,            // calibration: raw value at one extreme
-      "max":  1.0             // calibration: raw value at the other extreme
-      // "comment": "free text — ignored by the loader, kept for humans"
-    }
-  ],
+  "axes": [{
+    "source": 0,                 // axis number
+    "device": 0,                 // slot
+    "target": "LEFT_X",          // LEFT_X LEFT_Y RIGHT_X RIGHT_Y LT RT RT_LT_SPLIT
+    "invert": false,
+    "deadzone": null,            // null = from calibration, or 0..0.9
+    "anti_deadzone": 0.22,       // the game's own deadzone, to skip
+    "expo": 0.2,                 // 0 linear .. 1 very soft near centre
+    "smoothing": 0.3,            // 0 off .. 1 strong
+    "sensitivity": 1.0,
+    "outer_deadzone": 0.01,      // reach 100% this much before the end stop
+    "min": -1.0, "max": 1.0,     // range if not calibrated; for LT / RT, min = idle end
+    "comment": "kept when saved"
+  }],
 
-  "axis_buttons": [            // an analog axis -> two digital buttons
-    {
-      "source": 3,
-      "negative": "LB",        // pressed when (axis - rest) <= -threshold
-      "positive": "RB",        // pressed when (axis - rest) >= +threshold
-      "threshold": 0.5,
-      "invert": false
-    }
-  ],
+  "axis_buttons": [{             // an axis that drives two buttons
+    "source": 2, "negative": "LB", "positive": "RB",
+    "mode": "pulse",             // pulse = proportional taps, switch = on past threshold
+    "threshold": 0.5,            // switch only
+    "deadzone": null, "expo": 0, // pulse only
+    "smoothing": 0.3, "invert": false
+  }],
 
-  "buttons": [                 // physical button -> pad button / full trigger
-    { "source": 0, "target": "A" }
-    // targets: A B X Y LB RB LS RS BACK START GUIDE
-    //          DPAD_UP DPAD_DOWN DPAD_LEFT DPAD_RIGHT
-    //          LT_FULL RT_FULL   (slam a trigger from a button)
-  ],
-
-  "hats": [                    // POV hat -> D-pad
-    { "source": 0, "target": "DPAD" }
-  ]
+  "buttons": [{ "source": 0, "target": "A" }],
+  "hats": [{ "source": 0, "target": "DPAD" }]
 }
 ```
 
-## Notes
+Button targets: `A B X Y LB RB LS RS BACK START GUIDE DPAD_UP DPAD_DOWN
+DPAD_LEFT DPAD_RIGHT`, plus `LT_FULL`, `RT_FULL` (trigger fully pressed) and
+`PRECISION`.
 
-- **Indices are device-specific.** Use the GUI's live panel (or `run.py
-  monitor`) to see which `source` number each control is.
-- **Multiple controllers:** add a `devices` list and put `"device": N` on any
-  mapping to read it from slot N. Omit `devices` (and `device`) for a normal
-  single-controller setup. `run.py` honours device slots; the GUI mapping screen
-  currently focuses on slot 0.
-- **The engine auto-zeros at startup**, and `axis_buttons` subtract the resting
-  position before comparing to `threshold`, so an off-centre axis can't hold a
-  button down forever.
-- **Triggers** (`LT`/`RT`) map a full `min..max` axis range to `0..1`. The GUI
-  auto-ranges these from the travel it sees (and uses the resting position to
-  pick the idle end, so the throttle never reads inverted) — sweep it once.
-- **`RT_LT_SPLIT`** turns *one* lever into both triggers: centre = neutral,
-  push = `RT` (gas), pull = `LT` (brake/reverse). Best for a throttle that rests
-  in the **middle** (centre-detent/self-centring). For a lever that rests at one
-  end, use `RT` for gas and a **button → `LT_FULL`** for brake/back-up instead.
-- Unknown keys (like `comment`) are ignored, so annotate freely.
+## Good to know
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) to share a profile with others.
+- **Axis numbers are predictable.** On Windows, SDL orders axes X, Y, Z, Rx, Ry,
+  Rz, Slider 0, Slider 1 and numbers only those that exist. If `joy.cpl` shows X,
+  Y, Z rotation and one slider, they are axes 0, 1, 2 and 3.
+- **`LEFT_Y` normally needs `invert: true`.** Joysticks read positive when pulled
+  back, Xbox sticks when pushed forward.
+- **`RT_LT_SPLIT`** makes one lever both triggers: push = RT, pull = LT. Best for
+  a lever with a centre detent.
+- **Calibration isn't in the profile.** It belongs to your unit and is kept in
+  `%APPDATA%\MikeScriptGamepad\calibration.json`.
+- **v0.1 profiles load unchanged.** Pick a game on the Map page to give them
+  deadzone cancelling.

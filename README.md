@@ -1,155 +1,126 @@
-# 🕹️ MikeScript Gamepad
+# MikeScript Gamepad
 
-**Use any joystick, HOTAS, or throttle as an Xbox controller — in any game.**
+**Fly and drive FiveM / GTA V, or any Xbox-controller game, with a real joystick or HOTAS.**
 
-Lots of games (FiveM / GTA V, racing and flight games, etc.) read an **Xbox
-controller** but ignore flight-sim joysticks. MikeScript Gamepad sits in the middle:
-it reads your stick and feeds the game a **virtual Xbox controller**, with a
-simple app to map your controls however you like.
+Many games only understand an Xbox controller. MikeScript Gamepad reads your
+stick, throttle and pedals and presents them to the game as one, without losing
+the precision you bought the stick for.
 
-### Works with your gear
+![Tuning a stick curve](docs/img/tune.png)
 
-Any DirectInput/XInput controller works. These brands are auto-recognised (the
-app shows the name when you plug in), and several have ready-made profiles:
+## Why it feels better than a plain remapper
 
-> **Thrustmaster · Logitech / Saitek · Turtle Beach · VKB · VIRPIL · Honeycomb ·
-> WINWING · MOZA · CH Products · 8BitDo · generic sticks**
+| Problem | What this does |
+|---|---|
+| GTA V ignores roughly the first 22% of left-stick travel | Skips that zone, so the plane reacts at about **2%** of stick movement instead of **31-34%** in v0.1 |
+| An Xbox pad has no rudder axis: yaw is LB / RB, on or off | **Proportional rudder**: taps LB / RB so 30% twist gives 30% yaw input |
+| Sticks don't rest at the exact centre | **3-point calibration** per unit: true zero at rest, full 100% at both ends |
+| Sensors jitter | **Speed-adaptive filter**: steady when you hold still, almost no lag when you move fast |
+| A stick unplugged mid-flight leaves the throttle stuck | Everything releases at once, and reconnects by itself |
 
-…and **multiple controllers at once** — a separate stick + throttle + rudder
-pedals, even mixed brands, all merge into one virtual pad.
+The figures come from running both versions on the same simulated input with a
+22.3% game deadzone. The pulsed rudder averages out exactly at the pad; how
+smoothly a given aircraft follows it depends on the game.
 
-Don't see a ready profile for your stick? Just hit **✨ Auto-map** — it works on
-anything.
+## Quick start (Windows 10 / 11)
 
-- ✅ Free and open source (MIT)
-- ✅ One-click setup, no coding
-- ✅ Live mapping screen — see every axis & button react
-- ✅ Save & share your setups as simple profile files
+1. Double-click **`Install.bat`** once. It sets up Python, the driver and two packages.
+2. Plug in your stick and double-click **`MikeScript-Gamepad.bat`**.
+3. Press **Start guided setup** and follow the prompts (about 30 seconds).
+4. Press **Start bridge** and play.
 
----
+No stick at hand? `MikeScript-Gamepad.bat --demo` runs with a simulated one.
 
-## 🚀 Quick start
+**Coming from v0.1?** Run `Install.bat` again. Your old profiles still load.
 
-1. **Double-click `Install.bat`** once. It installs Python, the driver
-   (ViGEmBus), and the needed packages. Click **Yes** on any Windows prompts.
-2. **Plug in your joystick**, then **double-click `MikeScript-Gamepad.bat`**.
-3. In the app: pick your **Device** → click **✨ Auto-map** → **sweep the
-   throttle once** → **▶ Start Bridge**. That's it — go play.
+## The three pages
 
-> First time mapping? Move a control and watch the **LIVE INPUT** panel light
-> up — that tells you which axis/button is which.
+**Setup** measures your stick and learns each control as you move it. No axis
+numbers to look up.
 
----
+![Guided setup](docs/img/setup.png)
 
-## 🎮 Using the app
+**Map** shows what every control does in the game you picked. Click one, then
+move or press what you want. Moving a second device (throttle, pedals) adds it
+to the same virtual controller.
 
-| Control | What it does |
-|--------|---------------|
-| **Device** | Pick the controller to read. |
-| **LIVE INPUT** | Move the stick / press buttons and watch them react — your proof it's registering. |
-| **MAPPING** | Choose which physical axis/button drives each output (roll, pitch, throttle, yaw, buttons…). |
-| **✨ Auto-map** | Instantly lays out a sensible default for *any* stick. Start here. |
-| **▶ Start Bridge** | Goes live — the game now sees an Xbox controller. |
-| **💾 Save Profile** | Saves your mapping so you don't redo it. |
+![Mapping](docs/img/map.png)
 
-### Throttle, brake & reverse / backing up
+**Tune** draws the exact curve with a live dot. *Find the game's deadzone*
+slowly moves the virtual stick in-game; press any button on your stick when
+something moves and the value is set for you. It works in any game.
 
-- **Throttle → RT** = accelerate. The app uses your throttle's resting position
-  to figure out which end is idle, so it won't read backwards. If it ever feels
-  reversed, tick **invert** on that row.
-- **Brake / reverse / back up → a button mapped to LT.** In GTA, LT is brake
-  *and* reverse: tap to brake, hold to back up. Auto-map puts this on button 0.
-- **Want gas + reverse on the lever itself?** Set the throttle row to
-  **"Throttle+reverse"** — push = gas, pull = reverse. Best for throttles that
-  rest in the **middle**; for a lever that rests at one end, use the button above.
+## Supported devices
 
----
+Any stick, throttle or pedals Windows recognises. These have a ready profile:
 
-## 🧩 Multiple controllers (stick + throttle + pedals)
+| Device | Throttle | Twist | Status |
+|---|---|---|---|
+| Thrustmaster T.Flight Hotas One | axis 2 | axis 5 | aircraft and car profiles |
+| Thrustmaster T.16000M | axis 3 | axis 2 | aircraft |
+| Logitech Extreme 3D Pro | axis 3 | axis 2 | aircraft |
+| Turtle Beach VelocityOne | run Setup | run Setup | stick and buttons only |
 
-MikeScript Gamepad can merge several devices into one virtual pad — perfect for a
-separate throttle quadrant or rudder pedals, even from different brands. Each
-mapping has a `device` slot, and the profile's `devices` list names the
-controller behind each slot. See **[docs/PROFILE_SCHEMA.md](docs/PROFILE_SCHEMA.md)**
-for the format. (The app's mapping screen focuses on a single device; multi-
-device profiles are set up in the JSON file today.)
+On the Hotas One, unlock the twist and use **5/8-axis mode**. In 4/6-axis mode
+the rocker, twist and pedals share one axis.
 
----
+## GTA V / FiveM controls
 
-## 🌍 Share your setup & help others
+Based on the [FiveM control reference](https://docs.fivem.net/docs/game-references/controls/).
 
-Got your stick working? **Save Profile**, then drop the JSON into
-[`profiles/`](profiles/) and send a pull request — the app auto-discovers every
-profile in that folder, so others with your gear get it for free.
+| Xbox | Aircraft | Car |
+|---|---|---|
+| Left stick | roll / pitch | steering |
+| RT / LT | throttle up / down | accelerate / brake, reverse |
+| LB / RB | yaw left / right | aim / handbrake |
+| A | fire weapon | duck |
+| L3 | landing gear | horn |
+| R3 | weapon camera | - |
+| Y | get out | get out |
+| View | camera | camera |
 
-- [`profiles/template.json`](profiles/template.json) — copy this to start.
-- [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) — share profiles or extend the code.
+Use the car profile in cars: with the aircraft one, twisting would pull the handbrake.
 
----
+## Troubleshooting
 
-## ❓ Troubleshooting
+- **The game sees double inputs.** It is reading your real stick too. Install
+  [HidHide](https://github.com/nefarius/HidHide/releases), hide the stick, and
+  add `.venv\Scripts\pythonw.exe` (or `MikeScript-Gamepad.exe`) to its allowed
+  applications so this app can still read it.
+- **"ViGEmBus driver isn't running".** Run `Install.bat`, then reboot. The driver
+  is [retired but final](https://github.com/nefarius/ViGEmBus/releases) and still
+  works on Windows 10 and 11.
+- **The stick creeps in-game at rest.** Lower *Cancel game deadzone* on the Tune
+  page a little, or run *Find the game's deadzone*.
+- **Rudder taps bother you.** Turn off *Proportional taps* for the rudder on the Tune page.
+- **Throttle stays at 0 after start.** Move the lever once. This prevents
+  surprise throttle before the stick has reported its position.
+- **Something crashed.** Attach `%APPDATA%\MikeScriptGamepad\error.log` to an issue.
 
-- **App says "no devices"** — plug the stick in (set the Hotas One switch to
-  PC/Xbox mode), then click ↻ Refresh.
-- **"couldn't open a virtual controller"** — the ViGEmBus driver isn't
-  installed/running. Run `Install.bat` again and reboot.
-- **A control is reversed** — tick **invert** on its row.
-- **It drifts / turns on its own** — an axis rests off-centre; the app
-  auto-zeros at start, so just don't touch the stick for a second when it
-  begins. Re-pick the device if needed.
-- **The game sees double inputs** — some sticks (like the Hotas One) also show
-  up as an Xbox controller, so the game sees both it and the virtual one. Install
-  **[HidHide](https://github.com/nefarius/HidHide/releases)** and hide the
-  physical device from the game (this app still reads it).
-
----
-
-## 🔧 How it works
+## How it works
 
 ```
-Your joystick(s)
-   │  read raw axes / buttons / hats (pygame / SDL)
-   ▼
-Mapping + curves   (deadzone · expo · invert · calibration — your profile)
-   ▼
-Virtual Xbox 360 controller   (ViGEmBus driver, via vgamepad)
-   ▼
-The game
+stick / throttle / pedals
+  -> SDL (raw axes, 500 times a second)
+  -> calibrate -> filter -> deadzone -> curve -> cancel game deadzone
+  -> ViGEmBus virtual Xbox 360 controller
+  -> the game
 ```
 
-The game just sees a normal Xbox pad. All mapping flows through one module
-([`bridge/mapper.py`](bridge/mapper.py)) so the app and the command line behave
-identically.
+All mapping goes through [`app/bridge/mapper.py`](app/bridge/mapper.py). The app
+and the command line share it, and [`tests/`](tests/) checks it.
 
----
+Command line: `.venv\Scripts\python app\run.py list | monitor | setup | run`.
 
-## ⚖️ Fair play
+## Contributing
 
-This is an **input remapper** — the same idea as reWASD, JoyToKey, or Steam
-Input. It only translates *your* inputs into controller inputs; it does **not**
-automate aiming, firing, or driving. Online servers set their own rules, so
-don't pair it with anything that plays the game for you.
+Profiles for more devices are the most useful thing you can add. See
+[docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) and the
+[profile format](docs/PROFILE_SCHEMA.md).
 
----
+## Fair play
 
-## 📁 What's in the folder
+This only translates your own movements into controller input. It does not aim,
+fire or drive for you. Servers set their own rules, so check them.
 
-```
-MikeScript-Gamepad.bat   ← double-click to launch the app
-Install.bat        ← run once to set everything up
-README.md  LICENSE
-app/               ← the program (you don't need to open this)
-profiles/          ← saved controller setups (yours + bundled)
-docs/              ← profile format + contributing guide
-```
-
-## 🛠️ Advanced (command line)
-
-Prefer a terminal? `python app\run.py monitor` shows live input,
-`python app\run.py run` starts the bridge, and `setup` / `calibrate` / `bind`
-are guided CLI wizards. See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) for the
-project layout.
-
-## 📜 License
-
-[MIT](LICENSE) — free to use, modify, and share. Made for the community. 💛
+[MIT licence](LICENSE)
