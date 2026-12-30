@@ -36,4 +36,5 @@ python app/gui.py --demo
 
 ## Release
 
-Push a tag such as `v1.0.0`. GitHub builds the Windows app and publishes it.
+Publish a release on GitHub with a new tag such as `v1.0.0`. A few minutes later
+the Windows app is built, tested and attached to it.
