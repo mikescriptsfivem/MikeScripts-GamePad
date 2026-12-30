@@ -30,6 +30,16 @@ jobs:
       - name: Run Install.bat
         shell: cmd
         run: Install.bat < nul
+      - name: Diagnose
+        if: always()
+        shell: pwsh
+        run: |
+          (Get-CimInstance Win32_OperatingSystem).Caption
+          "xusb22.inf present: " + [bool](Get-ChildItem C:\Windows\INF, C:\Windows\System32\DriverStore\FileRepository -Filter xusb2* -ErrorAction SilentlyContinue)
+          "xinput1_4 present: " + (Test-Path C:\Windows\System32\xinput1_4.dll)
+          Start-Process .venv\Scripts\python.exe -ArgumentList '-c "import vgamepad,time;vgamepad.VX360Gamepad();time.sleep(5)"' -NoNewWindow
+          Start-Sleep 2
+          Get-PnpDevice | Where-Object { $_.InstanceId -match "VID_045E|VIGEM|NEFARIUS" -or $_.FriendlyName -match "ViGEm|Virtual Gamepad" } | Format-List FriendlyName,InstanceId,Status,Problem
       - name: Virtual pad matches what a game reads
         shell: cmd
         run: .venv\Scripts\python.exe tests\windows_pad_check.py
