@@ -1,6 +1,8 @@
 """Windows + driver only: what we send must be exactly what XInput games read.
 
-    python tests/windows_pad_check.py
+Close other apps using a controller first (it reads controller slot 1), then:
+
+    .venv\\Scripts\\python tests\\windows_pad_check.py
 """
 
 import ctypes
